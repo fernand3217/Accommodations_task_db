@@ -219,8 +219,8 @@ INSERT INTO tourism.owners (
     first_name, last_name, company_name, email, phone, tax_id, 
     address_line1, city, state, country, postal_code
 ) VALUES (
-    'Carlos', 'Mendoza', 'Mendoza Rentals', 'carlos.mendoza@example.com', '+34600000001', 'ES-12345678',
-    'Calle Mayor 10', 'Madrid', 'Madrid', 'España', '28001'
+    'Daniel', 'Mendoza', 'Mendoza Rentals', 'dani.mendoza@abc.com', '+50361197766', 'SV-12345678',
+    'Calle Monseior Romero # 10', 'San Salvador', 'San Salvador', 'El Salvadro', '3332211'
 );
 
 -- 02. Insertar alojamiento
@@ -255,20 +255,27 @@ INSERT INTO tourism.payments (
 -- 05 - 07: CONSULTAS DE SELECCIÓN (SELECT)
 -- ============================================================================
 
--- 05. Alojamientos activos
-SELECT accommodation_id, name, base_price_per_night, currency_code
+-- 05	Alojamientos activos	
+
+SELECT accommodation_id AS "ID", name AS "HABITACION", 
+base_price_per_night  AS "PRECIO / NOCHE", 
+currency_code AS "DIVISA"
 FROM tourism.accommodations
 WHERE is_active = true;
 
--- 06. Huéspedes por país
-SELECT guest_id, first_name, last_name, email, nationality
+-- 06	Huéspedes por país	
+
+SELECT guest_id AS "ID", first_name AS "NOMBRE", last_name AS "APELLIDO",
+email AS "CORREO", nationality AS "NACIONALIDAD"
 FROM tourism.guests
-WHERE nationality = 'México';
+WHERE nationality = 'Guatemala';
 
 -- 07. Reservas por fechas
-SELECT booking_id, booking_reference, check_in_date, check_out_date, total_amount
+SELECT booking_id AS "ID", booking_reference AS "REFERENCIA", 
+check_in_date AS "FECHA DE CHECK IN", check_out_date AS "FECHA CHECK OUT", 
+total_amount AS "TOTAL"
 FROM tourism.bookings
-WHERE check_in_date BETWEEN '2025-06-01' AND '2025-08-31';
+WHERE check_in_date BETWEEN '2026-06-01' AND '2026-07-31';
 
 -- ============================================================================
 -- 08 - 10: MODIFICACIÓN Y ELIMINACIÓN (UPDATE / DELETE)
@@ -294,35 +301,36 @@ WHERE review_id = 1;
 
 -- 11. Reservas + huésped
 SELECT 
-    b.booking_reference,
-    b.check_in_date,
-    b.check_out_date,
-    g.first_name || ' ' || g.last_name AS guest_name,
-    g.email
+    b.booking_reference AS "REFERENCIA",
+    b.check_in_date AS "FECHA CHECK IN",
+    b.check_out_date AS "FECHA CHECK OUT",
+    g.first_name || ' ' || g.last_name AS "NOMBRE HUESPED",
+    g.email AS "CORREO"
 FROM tourism.bookings b
 INNER JOIN tourism.guests g ON b.guest_id = g.guest_id;
 
 -- 12. Alojamiento completo
 SELECT 
-    a.name AS accommodation_name,
-    at.type_name,
-    l.country,
-    l.city,
-    o.first_name || ' ' || o.last_name AS owner_name,
-    a.base_price_per_night
+    a.name AS "HOTEL",
+    at.type_name AS "TIPO HOTEL",
+    l.country AS "PAIS",
+    l.city AS "CIUDAD",
+    o.first_name || ' ' || o.last_name AS "PROPIETARIO",
+    a.base_price_per_night AS "PRECIO / NOCHE"
 FROM tourism.accommodations a
 INNER JOIN tourism.accommodation_types at ON a.accommodation_type_id = at.accommodation_type_id
 INNER JOIN tourism.locations l ON a.location_id = l.location_id
 INNER JOIN tourism.owners o ON a.owner_id = o.owner_id;
 
+
 -- 13. Pagos + reservas
 SELECT 
-    p.payment_id,
-    p.amount,
-    p.payment_method,
-    p.payment_status,
-    b.booking_reference,
-    g.first_name || ' ' || g.last_name AS guest_name
+    p.payment_id AS "PAGO",
+    p.amount AS "MONTO",
+    p.payment_method AS "METODO PAGO",
+    p.payment_status AS "ESTADO PAGO",
+    b.booking_reference AS "RESERVA REFERENCIA",
+    g.first_name || ' ' || g.last_name AS "NOMBRE HUESPED"
 FROM tourism.payments p
 INNER JOIN tourism.bookings b ON p.booking_id = b.booking_id
 INNER JOIN tourism.guests g ON b.guest_id = g.guest_id;
@@ -333,18 +341,18 @@ INNER JOIN tourism.guests g ON b.guest_id = g.guest_id;
 
 -- 14. Sin reseñas
 SELECT 
-    a.accommodation_id,
-    a.name,
-    r.review_id,
-    r.rating
+    a.accommodation_id  AS "REGISTRO",
+    a.name AS "HOTEL",
+    r.review_id AS "RESEÑA",
+    r.rating AS "CALIFICACION"
 FROM tourism.accommodations a
 LEFT JOIN tourism.reviews r ON a.accommodation_id = r.accommodation_id
 WHERE r.review_id IS NULL;
 
 -- 15. Sin reservas
 SELECT 
-    a.accommodation_id,
-    a.name
+    a.accommodation_id AS "REGISTRO",
+    a.name AS "HOTEL"
 FROM tourism.accommodations a
 LEFT JOIN tourism.bookings b ON a.accommodation_id = b.accommodation_id
 WHERE b.booking_id IS NULL;
@@ -354,32 +362,32 @@ WHERE b.booking_id IS NULL;
 -- ============================================================================
 
 -- 16. Total ingresos
-SELECT SUM(amount) AS total_revenue
+SELECT SUM(amount) AS "TOTAL GANANCIAS"
 FROM tourism.payments
 WHERE payment_status = 'Completed';
 
 -- 17. Promedio rating
 SELECT 
-    a.name AS accommodation_name,
-    ROUND(AVG(r.rating), 2) AS avg_rating
+    a.name AS "HOTEL",
+    ROUND(AVG(r.rating), 2) AS "CALIFICACION PROMEDIO"
 FROM tourism.accommodations a
 INNER JOIN tourism.reviews r ON a.accommodation_id = r.accommodation_id
 GROUP BY a.accommodation_id, a.name;
 
 -- 18. Top alojamientos
 SELECT 
-    a.name AS accommodation_name,
-    COUNT(b.booking_id) AS total_bookings
+    a.name AS "HOTELES",
+    COUNT(b.booking_id) AS "Total Reservas"
 FROM tourism.accommodations a
 INNER JOIN tourism.bookings b ON a.accommodation_id = b.accommodation_id
 GROUP BY a.accommodation_id, a.name
-ORDER BY total_bookings DESC
+ORDER BY "Total Reservas" DESC
 LIMIT 5;
 
 -- 19. Más de 3 reservas
 SELECT 
-    a.name AS accommodation_name,
-    COUNT(b.booking_id) AS total_bookings
+    a.name AS "HOTEL",
+    COUNT(b.booking_id) AS "TOTAL RESERVAS"
 FROM tourism.accommodations a
 INNER JOIN tourism.bookings b ON a.accommodation_id = b.accommodation_id
 GROUP BY a.accommodation_id, a.name
@@ -391,10 +399,10 @@ HAVING COUNT(b.booking_id) > 3;
 
 -- 20. Alojamiento más caro
 SELECT 
-    accommodation_id,
-    name,
-    base_price_per_night,
-    currency_code
+    accommodation_id AS "REGISTRO",
+    name AS "HOTEL",
+    base_price_per_night AS "PRECIO / NOCHE",
+    currency_code AS "DIVISA"
 FROM tourism.accommodations
 WHERE base_price_per_night = (
     SELECT MAX(base_price_per_night) 
